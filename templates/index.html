@@ -1,0 +1,688 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Iris Classifier Studio | Machine Learning Exploration</title>
+    <meta name="description" content="Explore machine learning classification concepts interactively. Train, evaluate, and visualize models on the Iris dataset.">
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Lucide Icons CDN -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar">
+            <div class="logo-area">
+                <div class="logo-icon">
+                    <i data-lucide="flower-2"></i>
+                </div>
+                <div>
+                    <h1 class="logo-title">Iris Studio</h1>
+                    <span class="logo-subtitle">ML Classifier v1.0</span>
+                </div>
+            </div>
+            
+            <nav class="sidebar-nav">
+                <button class="nav-item active" data-tab="dataset" id="btn-tab-dataset">
+                    <i data-lucide="database"></i>
+                    <span>Dataset Explorer</span>
+                </button>
+                <button class="nav-item" data-tab="training" id="btn-tab-training">
+                    <i data-lucide="cpu"></i>
+                    <span>Model Training</span>
+                </button>
+                <button class="nav-item" data-tab="boundaries" id="btn-tab-boundaries">
+                    <i data-lucide="swatch-book"></i>
+                    <span>Decision Boundaries</span>
+                </button>
+                <button class="nav-item" data-tab="predictor" id="btn-tab-predictor">
+                    <i data-lucide="sliders"></i>
+                    <span>Real-time Predictor</span>
+                </button>
+                <button class="nav-item" data-tab="education" id="btn-tab-education">
+                    <i data-lucide="book-open"></i>
+                    <span>Learning Center</span>
+                </button>
+            </nav>
+
+            <div class="sidebar-footer">
+                <div class="status-indicator">
+                    <span class="pulse-dot green"></span>
+                    <span class="status-text">Server: Connected</span>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Content Area -->
+        <main class="main-content">
+            <!-- Header -->
+            <header class="main-header">
+                <div class="header-info">
+                    <h2 class="section-title" id="page-title">Dataset Explorer</h2>
+                    <p class="section-desc" id="page-desc">Analyze and visualize the distributions, relationships, and stats of the classic Iris dataset.</p>
+                </div>
+                <div class="header-actions">
+                    <div class="active-model-tag">
+                        <span class="tag-label">Active Model:</span>
+                        <span class="tag-value" id="current-model-tag">K-Nearest Neighbors</span>
+                    </div>
+                </div>
+            </header>
+
+            <div class="content-wrapper">
+                
+                <!-- ================= TAB: DATASET EXPLORER ================= -->
+                <section class="tab-pane active" id="tab-dataset">
+                    <div class="grid-2col">
+                        <!-- Scatter Plot Card -->
+                        <div class="card col-span-2-lg">
+                            <div class="card-header">
+                                <div class="card-title-group">
+                                    <i data-lucide="pie-chart"></i>
+                                    <h3 class="card-title">Dataset Scatter Visualization</h3>
+                                </div>
+                                <div class="axis-selectors">
+                                    <div class="selector-group">
+                                        <label for="select-x-axis">X Axis:</label>
+                                        <select id="select-x-axis" class="control-select">
+                                            <!-- filled by JS -->
+                                        </select>
+                                    </div>
+                                    <div class="selector-group">
+                                        <label for="select-y-axis">Y Axis:</label>
+                                        <select id="select-y-axis" class="control-select">
+                                            <!-- filled by JS -->
+                                        </select>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="card-body plot-container">
+                                <canvas id="dataset-scatter-chart"></canvas>
+                            </div>
+                        </div>
+
+                        <!-- Statistics Card -->
+                        <div class="card">
+                            <div class="card-header">
+                                <div class="card-title-group">
+                                    <i data-lucide="bar-chart-2"></i>
+                                    <h3 class="card-title">Feature Statistics</h3>
+                                </div>
+                            </div>
+                            <div class="card-body">
+                                <div class="stats-table-wrapper">
+                                    <table class="data-table" id="table-stats">
+                                        <thead>
+                                            <tr>
+                                                <th>Feature</th>
+                                                <th>Min (cm)</th>
+                                                <th>Max (cm)</th>
+                                                <th>Mean (cm)</th>
+                                                <th>Std Dev</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody id="stats-table-body">
+                                            <!-- filled by JS -->
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Species Reference Card -->
+                        <div class="card">
+                            <div class="card-header">
+                                <div class="card-title-group">
+                                    <i data-lucide="info"></i>
+                                    <h3 class="card-title">Iris Species Classification Reference</h3>
+                                </div>
+                            </div>
+                            <div class="card-body species-info-grid">
+                                <div class="species-card setosa">
+                                    <div class="species-badge setosa">Setosa</div>
+                                    <p>Characterized by small, delicate petals and wider sepals. Typically easiest to separate linearly from the other two species.</p>
+                                </div>
+                                <div class="species-card versicolor">
+                                    <div class="species-badge versicolor">Versicolor</div>
+                                    <p>Mid-sized characteristics. Shares more overlap with Virginica, making classification boundaries slightly complex.</p>
+                                </div>
+                                <div class="species-card virginica">
+                                    <div class="species-badge virginica">Virginica</div>
+                                    <p>Largest petals and sepals. Requires precise boundary separation from Versicolor in overlapping regions.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- ================= TAB: MODEL TRAINING ================= -->
+                <section class="tab-pane" id="tab-training">
+                    <div class="grid-layout">
+                        <!-- Training Configuration Column -->
+                        <div class="column-left">
+                            <div class="card">
+                                <div class="card-header">
+                                    <div class="card-title-group">
+                                        <i data-lucide="settings"></i>
+                                        <h3 class="card-title">Model Hyperparameters</h3>
+                                    </div>
+                                </div>
+                                <div class="card-body">
+                                    <form id="train-form" class="config-form">
+                                        <!-- Model Select -->
+                                        <div class="form-group">
+                                            <label for="select-model-type">Classifier Algorithm</label>
+                                            <select id="select-model-type" class="control-select block">
+                                                <option value="knn">K-Nearest Neighbors (KNN)</option>
+                                                <option value="decision_tree">Decision Tree Classifier</option>
+                                                <option value="logistic_regression">Logistic Regression</option>
+                                                <option value="svm">Support Vector Machine (SVM)</option>
+                                            </select>
+                                        </div>
+                                        
+                                        <!-- Test Split Slider -->
+                                        <div class="form-group">
+                                            <div class="label-heading">
+                                                <label for="input-test-size">Test Set Size</label>
+                                                <span class="badge-value" id="val-test-size">30%</span>
+                                            </div>
+                                            <input type="range" id="input-test-size" min="10" max="50" step="5" value="30" class="control-slider">
+                                            <span class="control-tip">Portion of data held out for testing the model's accuracy.</span>
+                                        </div>
+
+                                        <!-- KNN Hyperparameters -->
+                                        <div class="hyperparameter-section" id="params-knn">
+                                            <div class="form-group">
+                                                <div class="label-heading">
+                                                    <label for="input-knn-neighbors">Number of Neighbors (K)</label>
+                                                    <span class="badge-value" id="val-knn-neighbors">5</span>
+                                                </div>
+                                                <input type="range" id="input-knn-neighbors" min="1" max="15" step="1" value="5" class="control-slider">
+                                                <span class="control-tip">Higher values reduce noise but smooth out boundaries.</span>
+                                            </div>
+                                            <div class="form-group">
+                                                <label for="select-knn-weights">Weight Function</label>
+                                                <select id="select-knn-weights" class="control-select block">
+                                                    <option value="uniform">Uniform (all neighbors count equally)</option>
+                                                    <option value="distance">Distance (closer neighbors count more)</option>
+                                                </select>
+                                            </div>
+                                        </div>
+
+                                        <!-- Decision Tree Hyperparameters -->
+                                        <div class="hyperparameter-section hidden" id="params-decision_tree">
+                                            <div class="form-group">
+                                                <div class="label-heading">
+                                                    <label for="input-dt-depth">Max Depth</label>
+                                                    <span class="badge-value" id="val-dt-depth">Unlimited</span>
+                                                </div>
+                                                <input type="range" id="input-dt-depth" min="1" max="12" step="1" value="6" class="control-slider">
+                                                <div class="checkbox-wrapper">
+                                                    <input type="checkbox" id="check-dt-unlimited" checked>
+                                                    <label for="check-dt-unlimited">Allow Unlimited Depth</label>
+                                                </div>
+                                                <span class="control-tip">Deep trees fit the data better but can overfit.</span>
+                                            </div>
+                                            <div class="form-group">
+                                                <label for="select-dt-criterion">Split Criterion</label>
+                                                <select id="select-dt-criterion" class="control-select block">
+                                                    <option value="gini">Gini Impurity</option>
+                                                    <option value="entropy">Information Gain (Entropy)</option>
+                                                    <option value="log_loss">Log Loss</option>
+                                                </select>
+                                            </div>
+                                        </div>
+
+                                        <!-- Logistic Regression Hyperparameters -->
+                                        <div class="hyperparameter-section hidden" id="params-logistic_regression">
+                                            <div class="form-group">
+                                                <div class="label-heading">
+                                                    <label for="input-lr-c">Regularization Strength (C)</label>
+                                                    <span class="badge-value" id="val-lr-c">1.0</span>
+                                                </div>
+                                                <input type="range" id="input-lr-c" min="-3" max="2" step="1" value="0" class="control-slider">
+                                                <span class="control-tip">Inverse of regularization. Smaller values = stronger regularization (simpler models).</span>
+                                            </div>
+                                        </div>
+
+                                        <!-- SVM Hyperparameters -->
+                                        <div class="hyperparameter-section hidden" id="params-svm">
+                                            <div class="form-group">
+                                                <div class="label-heading">
+                                                    <label for="input-svm-c">Regularization parameter (C)</label>
+                                                    <span class="badge-value" id="val-svm-c">1.0</span>
+                                                </div>
+                                                <input type="range" id="input-svm-c" min="-3" max="2" step="1" value="0" class="control-slider">
+                                                <span class="control-tip">Trade-off between smooth boundary and classifying training points correctly.</span>
+                                            </div>
+                                            <div class="form-group">
+                                                <label for="select-svm-kernel">Kernel Function</label>
+                                                <select id="select-svm-kernel" class="control-select block">
+                                                    <option value="rbf">RBF (Radial Basis Function - non-linear)</option>
+                                                    <option value="linear">Linear (flat boundaries)</option>
+                                                    <option value="poly">Polynomial (curved boundaries)</option>
+                                                </select>
+                                            </div>
+                                        </div>
+
+                                        <button type="submit" class="btn-primary ripple" id="btn-train-model">
+                                            <i data-lucide="play"></i>
+                                            <span>Train Classifier</span>
+                                        </button>
+                                    </form>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Results Dashboard Column -->
+                        <div class="column-right">
+                            <!-- Metrics Cards Grid -->
+                            <div class="metrics-grid">
+                                <div class="metric-card">
+                                    <span class="metric-title">Accuracy Score</span>
+                                    <span class="metric-value text-glow-green" id="metric-accuracy">--</span>
+                                    <span class="metric-ratio">Correct test classifications</span>
+                                </div>
+                                <div class="metric-card">
+                                    <span class="metric-title">F1-Score</span>
+                                    <span class="metric-value text-glow-indigo" id="metric-f1">--</span>
+                                    <span class="metric-ratio">Harmonic mean of P & R</span>
+                                </div>
+                                <div class="metric-card">
+                                    <span class="metric-title">Precision</span>
+                                    <span class="metric-value" id="metric-precision">--</span>
+                                    <span class="metric-ratio">Low false positive rate</span>
+                                </div>
+                                <div class="metric-card">
+                                    <span class="metric-title">Recall</span>
+                                    <span class="metric-value" id="metric-recall">--</span>
+                                    <span class="metric-ratio">Low false negative rate</span>
+                                </div>
+                            </div>
+
+                            <div class="grid-2col">
+                                <!-- Confusion Matrix Card -->
+                                <div class="card">
+                                    <div class="card-header">
+                                        <div class="card-title-group">
+                                            <i data-lucide="grid"></i>
+                                            <h3 class="card-title">Confusion Matrix</h3>
+                                        </div>
+                                    </div>
+                                    <div class="card-body flex-center">
+                                        <div class="confusion-matrix-wrapper">
+                                            <div class="cm-header-top">Predicted Class</div>
+                                            <div class="cm-grid-layout">
+                                                <div class="cm-header-left">Actual Class</div>
+                                                <div class="cm-grid">
+                                                    <!-- Labels -->
+                                                    <div class="cm-label"></div>
+                                                    <div class="cm-label text-center font-bold">Setosa</div>
+                                                    <div class="cm-label text-center font-bold">Versicolor</div>
+                                                    <div class="cm-label text-center font-bold">Virginica</div>
+
+                                                    <div class="cm-row-header font-bold">Setosa</div>
+                                                    <div class="cm-cell" id="cm-0-0">0</div>
+                                                    <div class="cm-cell" id="cm-0-1">0</div>
+                                                    <div class="cm-cell" id="cm-0-2">0</div>
+
+                                                    <div class="cm-row-header font-bold">Versicolor</div>
+                                                    <div class="cm-cell" id="cm-1-0">0</div>
+                                                    <div class="cm-cell" id="cm-1-1">0</div>
+                                                    <div class="cm-cell" id="cm-1-2">0</div>
+
+                                                    <div class="cm-row-header font-bold">Virginica</div>
+                                                    <div class="cm-cell" id="cm-2-0">0</div>
+                                                    <div class="cm-cell" id="cm-2-1">0</div>
+                                                    <div class="cm-cell" id="cm-2-2">0</div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Class Metrics Card -->
+                                <div class="card">
+                                    <div class="card-header">
+                                        <div class="card-title-group">
+                                            <i data-lucide="table"></i>
+                                            <h3 class="card-title">Per-Species Breakdowns</h3>
+                                        </div>
+                                    </div>
+                                    <div class="card-body">
+                                        <table class="data-table small">
+                                            <thead>
+                                                <tr>
+                                                    <th>Species</th>
+                                                    <th>Precision</th>
+                                                    <th>Recall</th>
+                                                    <th>F1-Score</th>
+                                                    <th>Support</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody id="class-metrics-body">
+                                                <!-- filled by JS -->
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Testing Predictions List -->
+                            <div class="card mt-6">
+                                <div class="card-header">
+                                    <div class="card-title-group">
+                                        <i data-lucide="clipboard-list"></i>
+                                        <h3 class="card-title">Test Ground-Truth vs Predictions</h3>
+                                    </div>
+                                </div>
+                                <div class="card-body max-h-350 overflow-y">
+                                    <table class="data-table">
+                                        <thead>
+                                            <tr>
+                                                <th>SL (cm)</th>
+                                                <th>SW (cm)</th>
+                                                <th>PL (cm)</th>
+                                                <th>PW (cm)</th>
+                                                <th>Actual</th>
+                                                <th>Predicted</th>
+                                                <th>Confidence</th>
+                                                <th>Correct</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody id="test-samples-body">
+                                            <!-- filled by JS -->
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- ================= TAB: DECISION BOUNDARIES ================= -->
+                <section class="tab-pane" id="tab-boundaries">
+                    <div class="grid-2col-expanded">
+                        <!-- Plot Screen Card -->
+                        <div class="card col-span-2-lg">
+                            <div class="card-header">
+                                <div class="card-title-group">
+                                    <i data-lucide="swatch-book"></i>
+                                    <h3 class="card-title">2D Feature Boundary Regions</h3>
+                                </div>
+                                <div class="axis-selectors">
+                                    <span class="instructions-tag">Non-selected features held at their average values</span>
+                                    <div class="selector-group ml-3">
+                                        <label for="boundary-select-x">Feature X:</label>
+                                        <select id="boundary-select-x" class="control-select">
+                                            <!-- filled by JS -->
+                                        </select>
+                                    </div>
+                                    <div class="selector-group">
+                                        <label for="boundary-select-y">Feature Y:</label>
+                                        <select id="boundary-select-y" class="control-select">
+                                            <!-- filled by JS -->
+                                        </select>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="card-body boundary-container-layout">
+                                <div class="boundary-visualization-wrap">
+                                    <!-- We will layers dynamic background + a scatter dataset -->
+                                    <div class="boundary-canvas-relative">
+                                        <canvas id="boundary-grid-canvas" class="grid-canvas"></canvas>
+                                        <canvas id="boundary-scatter-chart" class="scatter-overlay"></canvas>
+                                    </div>
+                                    <!-- Legend labels -->
+                                    <div class="boundary-legend">
+                                        <div class="legend-item"><span class="legend-box setosabg"></span> Setosa Region</div>
+                                        <div class="legend-item"><span class="legend-box versicolorbg"></span> Versicolor Region</div>
+                                        <div class="legend-item"><span class="legend-box virginicabg"></span> Virginica Region</div>
+                                        <div class="legend-item"><span class="legend-dot outline"></span> Test Samples</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Guide on Boundary Interpretation -->
+                        <div class="card col-span-2-lg">
+                            <div class="card-header">
+                                <div class="card-title-group">
+                                    <i data-lucide="lightbulb"></i>
+                                    <h3 class="card-title">How to read Decision Boundaries</h3>
+                                </div>
+                            </div>
+                            <div class="card-body grid-3col gap-4">
+                                <div class="info-column">
+                                    <h4 class="info-h4">Linear vs Complex</h4>
+                                    <p class="info-p">Logistic Regression and Linear SVMs create straight lines as boundaries. KNN produces rough, complex boundaries based directly on neighboring clusters. Decision Trees create blocky, grid-aligned bounding partitions.</p>
+                                </div>
+                                <div class="info-column">
+                                    <h4 class="info-h4">The Overfitting Effect</h4>
+                                    <p class="info-p">If K=1 in KNN, you will notice small "island" regions of another color surrounding anomalous test dots. This means the model is overfitting, capturing local noise rather than the general distribution.</p>
+                                </div>
+                                <div class="info-column">
+                                    <h4 class="info-h4">Dimensionality Note</h4>
+                                    <p class="info-p">AI classifying happens in a 4-dimensional hyper-space. This 2D slice demonstrates classifier behaviors when the two other measurements details are kept static at their averages.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- ================= TAB: REALTIME PREDICTOR ================= -->
+                <section class="tab-pane" id="tab-predictor">
+                    <div class="predictor-wrapper">
+                        <!-- Custom Prediction sliders -->
+                        <div class="card">
+                            <div class="card-header">
+                                <div class="card-title-group">
+                                    <i data-lucide="sliders"></i>
+                                    <h3 class="card-title">Interactive Flower Measurement</h3>
+                                </div>
+                            </div>
+                            <div class="card-body">
+                                <div class="predictor-controls-grid">
+                                    <!-- Sepal Length -->
+                                    <div class="form-group">
+                                        <div class="label-heading">
+                                            <label for="predict-sepal-length">Sepal Length (cm)</label>
+                                            <span class="badge-value" id="val-p-sepal-length">5.8</span>
+                                        </div>
+                                        <input type="range" id="predict-sepal-length" min="4.0" max="8.0" step="0.1" value="5.8" class="control-slider-predict">
+                                        <div class="slider-ticks">
+                                            <span>4.0 (Min)</span>
+                                            <span>6.0</span>
+                                            <span>8.0 (Max)</span>
+                                        </div>
+                                    </div>
+                                    <!-- Sepal Width -->
+                                    <div class="form-group">
+                                        <div class="label-heading">
+                                            <label for="predict-sepal-width">Sepal Width (cm)</label>
+                                            <span class="badge-value" id="val-p-sepal-width">3.0</span>
+                                        </div>
+                                        <input type="range" id="predict-sepal-width" min="2.0" max="4.5" step="0.1" value="3.0" class="control-slider-predict">
+                                        <div class="slider-ticks">
+                                            <span>2.0 (Min)</span>
+                                            <span>3.25</span>
+                                            <span>4.5 (Max)</span>
+                                        </div>
+                                    </div>
+                                    <!-- Petal Length -->
+                                    <div class="form-group">
+                                        <div class="label-heading">
+                                            <label for="predict-petal-length">Petal Length (cm)</label>
+                                            <span class="badge-value" id="val-p-petal-length">3.8</span>
+                                        </div>
+                                        <input type="range" id="predict-petal-length" min="1.0" max="7.0" step="0.1" value="3.8" class="control-slider-predict">
+                                        <div class="slider-ticks">
+                                            <span>1.0 (Min)</span>
+                                            <span>4.0</span>
+                                            <span>7.0 (Max)</span>
+                                        </div>
+                                    </div>
+                                    <!-- Petal Width -->
+                                    <div class="form-group">
+                                        <div class="label-heading">
+                                            <label for="predict-petal-width">Petal Width (cm)</label>
+                                            <span class="badge-value" id="val-p-petal-width">1.2</span>
+                                        </div>
+                                        <input type="range" id="predict-petal-width" min="0.1" max="2.5" step="0.1" value="1.2" class="control-slider-predict">
+                                        <div class="slider-ticks">
+                                            <span>0.1 (Min)</span>
+                                            <span>1.3</span>
+                                            <span>2.5 (Max)</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Classification Result Glow Panel -->
+                        <div class="card highlight-card">
+                            <div class="glow-bg"></div>
+                            <div class="card-body result-panel-inner">
+                                <h3 class="result-heading">Classification Result</h3>
+                                
+                                <div class="prediction-large-display">
+                                    <span class="prediction-label-indicator">Predicted Species</span>
+                                    <span class="prediction-output-name text-glow-green" id="pred-class-output">Setosa</span>
+                                    <div class="flower-icon-wrap" id="pred-flower-icon">
+                                        <i data-lucide="flower-2"></i>
+                                    </div>
+                                </div>
+
+                                <div class="probabilities-section">
+                                    <h4 class="probability-section-title">Model Confidence Distribution</h4>
+                                    
+                                    <div class="prob-row">
+                                        <div class="prob-label-row">
+                                            <span>Iris Setosa</span>
+                                            <span id="prob-val-0">90%</span>
+                                        </div>
+                                        <div class="prob-progress-bar">
+                                            <div class="prob-fill setosa-theme" id="prob-bar-0" style="width: 90%;"></div>
+                                        </div>
+                                    </div>
+
+                                    <div class="prob-row">
+                                        <div class="prob-label-row">
+                                            <span>Iris Versicolor</span>
+                                            <span id="prob-val-1">8%</span>
+                                        </div>
+                                        <div class="prob-progress-bar">
+                                            <div class="prob-fill versicolor-theme" id="prob-bar-1" style="width: 8%;"></div>
+                                        </div>
+                                    </div>
+
+                                    <div class="prob-row">
+                                        <div class="prob-label-row">
+                                            <span>Iris Virginica</span>
+                                            <span id="prob-val-2">2%</span>
+                                        </div>
+                                        <div class="prob-progress-bar">
+                                            <div class="prob-fill virginica-theme" id="prob-bar-2" style="width: 2%;"></div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- ================= TAB: LEARNING CENTER ================= -->
+                <section class="tab-pane" id="tab-education">
+                    <div class="academic-guide">
+                        <article class="guide-chapter">
+                            <h3 class="guide-title">Classification in Machine Learning</h3>
+                            <p class="guide-lead">Classification is a type of supervised learning process where an algorithm learns to map input data elements into discrete categories (or classes). Unlike regression which predicts continuous numbers (e.g., house prices), classifiers group items based on their properties.</p>
+                            
+                            <div class="learning-grid">
+                                <div class="concept-mini-card">
+                                    <div class="concept-icon"><i data-lucide="git-branch"></i></div>
+                                    <h4 class="concept-title">Supervised Framework</h4>
+                                    <p class="concept-desc">Training data consists of pairs containing input values (features like petal width) and targets (classes like "setosa"). The model discovers patterns that map features to classes.</p>
+                                </div>
+                                <div class="concept-mini-card">
+                                    <div class="concept-icon"><i data-lucide="scale"></i></div>
+                                    <h4 class="concept-title">Decision Thresholds</h4>
+                                    <p class="concept-desc">Models compute continuous probabilities of classes and select the category with the highest probability. Adjusting filters dynamically moves the boundaries.</p>
+                                </div>
+                                <div class="concept-mini-card">
+                                    <div class="concept-icon"><i data-lucide="network"></i></div>
+                                    <h4 class="concept-title">Test Division</h4>
+                                    <p class="concept-desc">Holding out data ensures we evaluate the model on samples it has never seen (unseen targets), proving whether it generalizes or simply memorized inputs.</p>
+                                </div>
+                            </div>
+                        </article>
+
+                        <article class="guide-chapter mt-8">
+                            <h3 class="guide-title">Understanding the Classifiers</h3>
+                            
+                            <div class="algorithms-showcase">
+                                <div class="algo-details">
+                                    <div class="algo-tag">KNN</div>
+                                    <h4 class="algo-headline">K-Nearest Neighbors</h4>
+                                    <p class="algo-text">A simple, non-parametric, instance-based model. It makes predictions by locating the K closest training instances relative to a new input coordinate, taking a majority vote of their classifications. The boundaries are sensitive to "K". A small K adapts tightly to local data configurations, whereas large K results in smoother boundaries.</p>
+                                </div>
+                                
+                                <div class="algo-details">
+                                    <div class="algo-tag">Decision Tree</div>
+                                    <h4 class="algo-headline">Decision Tree Classifier</h4>
+                                    <p class="algo-text">Learns split thresholds in a tree-like flow structure. At each node, the feature is chosen that best splits the data to maximize purity (minimizing Gini impurity or entropy). It partitions the space into axis-parallel rectangles. Unconstrained deep trees run high risks of overfitting.</p>
+                                </div>
+
+                                <div class="algo-details">
+                                    <div class="algo-tag">Logistic Reg</div>
+                                    <h4 class="algo-headline">Logistic Regression</h4>
+                                    <p class="algo-text">Despite its name, it is a classification algorithm. It computes a linear combination of inputs, applies the Sigmoid/Softmax function, and interprets inputs as log-odds of a class. The regularization parameter "C" limits the sizes of the weights to prevent overfitting in narrow clusters.</p>
+                                </div>
+
+                                <div class="algo-details">
+                                    <div class="algo-tag">SVM</div>
+                                    <h4 class="algo-headline">Support Vector Machine</h4>
+                                    <p class="algo-text">Locates high-dimensional hyperplanes that maximize boundaries (margin width) between opposite categories. If data is not linear, it applies a "Kernel trick" to lift data into higher dimensions where a clean division is possible. "C" balances margin size against training errors.</p>
+                                </div>
+                            </div>
+                        </article>
+
+                        <article class="guide-chapter mt-8">
+                            <h3 class="guide-title">Key Performance Indicators</h3>
+                            
+                            <div class="metrics-glossary">
+                                <div class="glossary-item">
+                                    <span class="glossary-name">Accuracy</span>
+                                    <p class="glossary-text">Percentage of samples predicted correctly overall: (True Positives + True Negatives) / Total Samples. While intuitive, it is highly deceptive when working on imbalanced datasets.</p>
+                                </div>
+                                <div class="glossary-item">
+                                    <span class="glossary-name">Precision</span>
+                                    <p class="glossary-text">Out of all items predicted as positive, how many were actually positive: TP / (TP + FP). Important when false alarms have high costs.</p>
+                                </div>
+                                <div class="glossary-item">
+                                    <span class="glossary-name">Recall (Sensitivity)</span>
+                                    <p class="glossary-text">Out of all actual positive items, how many did the model verify correctly: TP / (TP + FN). Crucial when missing positive targets is catastrophic (e.g. cancer detection).</p>
+                                </div>
+                                <div class="glossary-item">
+                                    <span class="glossary-name">F1-Score</span>
+                                    <p class="glossary-text">The harmonic mean of Precision and Recall. Gives a balanced metric when looking for a compromise between false alarms and missed cases: 2 * (P * R) / (P + R).</p>
+                                </div>
+                            </div>
+                        </article>
+                    </div>
+                </section>
+                
+            </div>
+        </main>
+    </div>
+    
+    <script src="/static/js/app.js"></script>
+</body>
+</html>
